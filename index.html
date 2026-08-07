@@ -1,0 +1,1866 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>여기가최저가 — 핸드폰 최저가 비교</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <style>
+    :root {
+      --orange: #ff6a00;
+      --orange-deep: #e85d00;
+      --orange-soft: #fff2e8;
+      --orange-wash: #ffe8d4;
+      --ink: #1a1a1a;
+      --ink-2: #3d3d3d;
+      --muted: #7a7a7a;
+      --line: #ece7e2;
+      --bg: #f7f3ef;
+      --white: #ffffff;
+      --max: 1080px;
+      --radius: 16px;
+      --shadow: 0 8px 28px rgba(40, 20, 0, 0.06);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "IBM Plex Sans KR", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 500px at 80% -10%, rgba(255, 106, 0, 0.16), transparent 60%),
+        radial-gradient(900px 420px at -10% 20%, rgba(255, 170, 80, 0.12), transparent 55%),
+        linear-gradient(180deg, #fffaf5 0%, var(--bg) 38%, #f3efe9 100%);
+      line-height: 1.5;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Phone wallpaper background */
+    .bg-phones {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .bg-phones .phone {
+      position: absolute;
+      width: min(48vw, 480px);
+      display: block;
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(#000, #000);
+      mask-image: linear-gradient(#000, #000);
+    }
+    .bg-phones .phone img {
+      width: 100%;
+      height: auto;
+      opacity: 0.5;
+      object-fit: contain;
+      user-select: none;
+      filter: saturate(0.95) brightness(1);
+      animation: phoneGleam 4s ease-in-out infinite;
+    }
+    .bg-phones .phone::after {
+      content: "";
+      position: absolute;
+      inset: -8% -20%;
+      background: linear-gradient(
+        115deg,
+        transparent 35%,
+        rgba(255, 255, 255, 0) 42%,
+        rgba(255, 255, 255, 0.55) 50%,
+        rgba(255, 230, 180, 0.35) 54%,
+        transparent 62%
+      );
+      transform: translateX(-130%) skewX(-18deg);
+      animation: phoneShine 4s ease-in-out infinite;
+      mix-blend-mode: soft-light;
+    }
+    .bg-phones .phone-samsung-1 {
+      left: -4%;
+      top: 8%;
+      transform: rotate(-14deg);
+    }
+    .bg-phones .phone-samsung-2 {
+      left: 2%;
+      bottom: 4%;
+      width: min(42vw, 420px);
+      transform: rotate(10deg);
+    }
+    .bg-phones .phone-samsung-2 img,
+    .bg-phones .phone-samsung-2::after { animation-delay: 1s; }
+    .bg-phones .phone-apple-1 {
+      right: -4%;
+      top: 14%;
+      transform: rotate(12deg);
+    }
+    .bg-phones .phone-apple-1 img,
+    .bg-phones .phone-apple-1::after { animation-delay: 2s; }
+    .bg-phones .phone-apple-2 {
+      right: 1%;
+      bottom: 2%;
+      width: min(42vw, 420px);
+      transform: rotate(-8deg);
+    }
+    .bg-phones .phone-apple-2 img,
+    .bg-phones .phone-apple-2::after { animation-delay: 3s; }
+    @keyframes phoneGleam {
+      0%, 40%, 100% {
+        opacity: 0.48;
+        filter: saturate(0.95) brightness(1);
+      }
+      48% {
+        opacity: 0.7;
+        filter: saturate(1.15) brightness(1.35);
+      }
+      56% {
+        opacity: 0.52;
+        filter: saturate(1.05) brightness(1.08);
+      }
+    }
+    @keyframes phoneShine {
+      0%, 38% { transform: translateX(-130%) skewX(-18deg); opacity: 0; }
+      40% { opacity: 1; }
+      58% { transform: translateX(130%) skewX(-18deg); opacity: 0.85; }
+      62%, 100% { transform: translateX(130%) skewX(-18deg); opacity: 0; }
+    }
+    .header,
+    main,
+    .footer {
+      position: relative;
+      z-index: 1;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; }
+    ul { list-style: none; }
+    img { display: block; max-width: 100%; }
+    em { font-style: normal; color: var(--orange); }
+
+    .wrap { width: min(100% - 32px, var(--max)); margin: 0 auto; }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      background: rgba(255, 250, 245, 0.86);
+      border-bottom: 1px solid rgba(236, 231, 226, 0.9);
+    }
+    .header-inner {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: Pretendard, "IBM Plex Sans KR", sans-serif;
+      font-weight: 600;
+      font-size: 1.08rem;
+      letter-spacing: -0.02em;
+      color: #4a4038;
+    }
+    .logo em {
+      font-style: normal;
+      font-weight: 700;
+      background: linear-gradient(120deg, #ff9a3d, var(--orange));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .logo-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #ffb06a, #ff7a1a);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 0.68rem;
+      font-weight: 700;
+      box-shadow: 0 6px 16px rgba(255, 106, 0, 0.18);
+    }
+    .nav {
+      display: flex;
+      gap: 4px;
+      flex: 1;
+      justify-content: center;
+    }
+    .nav a {
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      color: var(--muted);
+      transition: background 0.2s var(--ease), color 0.2s var(--ease);
+    }
+    .nav a:hover,
+    .nav a.active {
+      color: var(--ink);
+      background: var(--orange-soft);
+      font-weight: 600;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+    }
+    .region-picker { position: relative; }
+    .region-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid #f0d8c2;
+      background: var(--white);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 7px 12px 7px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: border-color 0.18s var(--ease), background 0.18s var(--ease), box-shadow 0.18s var(--ease);
+      max-width: 190px;
+    }
+    .region-btn:hover,
+    .region-btn[aria-expanded="true"] {
+      border-color: var(--orange);
+      background: var(--orange-soft);
+      box-shadow: 0 4px 14px rgba(255, 106, 0, 0.12);
+    }
+    .region-ico {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: linear-gradient(145deg, #ff8a2b, var(--orange));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(255, 106, 0, 0.25);
+    }
+    .region-ico svg { width: 16px; height: 16px; }
+    .region-btn .region-text {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      min-width: 0;
+      line-height: 1.15;
+    }
+    .region-btn .region-caption {
+      font-size: 0.68rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .region-btn .region-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 110px;
+    }
+    .region-btn .region-caret {
+      font-size: 0.65rem;
+      color: var(--muted);
+      transition: transform 0.18s var(--ease);
+      margin-left: 2px;
+    }
+    .region-btn[aria-expanded="true"] .region-caret {
+      transform: rotate(180deg);
+    }
+    .region-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: min(360px, calc(100vw - 24px));
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 16px 40px rgba(40, 20, 0, 0.12);
+      padding: 12px;
+      z-index: 60;
+      display: none;
+      animation: slide 0.2s var(--ease);
+    }
+    .region-menu.open { display: block; }
+    .region-menu-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 0 2px 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .region-back {
+      border: 1px solid var(--line);
+      background: #fffaf6;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      color: var(--ink-2);
+      flex-shrink: 0;
+    }
+    .region-back:hover {
+      border-color: #ffc089;
+      background: var(--orange-soft);
+      color: var(--orange-deep);
+    }
+    .region-back[hidden] { display: none; }
+    .region-menu-title {
+      flex: 1;
+      min-width: 0;
+    }
+    .region-menu-title strong {
+      display: block;
+      font-size: 0.95rem;
+      letter-spacing: -0.02em;
+    }
+    .region-menu-title span {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .region-steps {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      padding: 0 2px;
+    }
+    .region-steps i {
+      flex: 1;
+      height: 3px;
+      border-radius: 999px;
+      background: #efe4da;
+    }
+    .region-steps i.on { background: var(--orange); }
+    .region-search {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #fffaf6;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.86rem;
+      outline: 0;
+      margin-bottom: 10px;
+    }
+    .region-search:focus {
+      border-color: var(--orange);
+      background: #fff;
+    }
+    .region-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      max-height: 280px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .region-grid button {
+      border: 1px solid var(--line);
+      background: #fffaf6;
+      color: var(--ink-2);
+      border-radius: 10px;
+      padding: 10px 6px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.15s var(--ease);
+      position: relative;
+    }
+    .region-grid button:hover {
+      border-color: #ffc089;
+      background: var(--orange-soft);
+      color: var(--orange-deep);
+    }
+    .region-grid button.active {
+      border-color: var(--orange);
+      background: var(--orange);
+      color: #fff;
+      font-weight: 700;
+    }
+    .region-grid button.has-child::after {
+      content: "›";
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.9rem;
+      opacity: 0.55;
+    }
+    .region-grid button.has-child.active::after { opacity: 0.9; }
+    .region-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+      padding: 24px 8px;
+    }
+    .header-cta {
+      border: 0;
+      background: var(--orange);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 10px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.2s var(--ease), background 0.2s var(--ease);
+    }
+    .header-cta:hover {
+      background: var(--orange-deep);
+      transform: translateY(-1px);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 56px 0 40px;
+      text-align: center;
+      animation: rise 0.7s var(--ease) both;
+    }
+    .brand-lockup {
+      font-family: Pretendard, "IBM Plex Sans KR", sans-serif;
+      font-size: clamp(2.2rem, 5.4vw, 3.2rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      margin-bottom: 16px;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.28em;
+      color: #5c5148;
+    }
+    .brand-lockup .brand-soft {
+      font-weight: 500;
+      color: #6d6258;
+    }
+    .brand-lockup .brand-accent {
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      background: linear-gradient(120deg, #ffb06a 0%, #ff8a2b 45%, #ff6a00 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: none;
+      position: relative;
+    }
+    .brand-lockup .brand-accent::after {
+      content: "";
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      bottom: 0.08em;
+      height: 0.22em;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, rgba(255, 160, 80, 0.35), transparent);
+      z-index: -1;
+    }
+    .hero-lead {
+      max-width: 520px;
+      margin: 0 auto 28px;
+      color: #7a7168;
+      font-size: 1.02rem;
+      font-weight: 400;
+      line-height: 1.65;
+      letter-spacing: -0.01em;
+    }
+    .search {
+      display: flex;
+      align-items: center;
+      max-width: 640px;
+      margin: 0 auto;
+      background: var(--white);
+      border: 1.5px solid #f0d8c2;
+      border-radius: 18px;
+      padding: 6px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+    }
+    .search:focus-within {
+      border-color: var(--orange);
+      box-shadow: 0 10px 30px rgba(255, 106, 0, 0.14);
+    }
+    .search input {
+      flex: 1;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      padding: 14px 16px;
+      font-size: 1rem;
+    }
+    .search button {
+      border: 0;
+      background: var(--orange);
+      color: #fff;
+      font-weight: 700;
+      padding: 14px 22px;
+      border-radius: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .search button:hover { background: var(--orange-deep); }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .chip {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.75);
+      color: var(--ink-2);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+    }
+    .chip:hover,
+    .chip.active {
+      border-color: #ffc089;
+      background: var(--orange-soft);
+      color: var(--orange-deep);
+      font-weight: 600;
+    }
+
+    /* Filters */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin: 8px 0 22px;
+      animation: rise 0.7s var(--ease) 0.08s both;
+    }
+    .brand-tabs,
+    .sorts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .brand-tabs button,
+    .sorts button {
+      border: 1px solid var(--line);
+      background: var(--white);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 8px 14px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: all 0.18s var(--ease);
+    }
+    .brand-tabs button.active,
+    .sorts button.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+      font-weight: 600;
+    }
+    .quick-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 28px;
+      animation: rise 0.7s var(--ease) 0.12s both;
+    }
+    .quick-filters button {
+      border: 1px dashed #e2c8b0;
+      background: transparent;
+      color: var(--ink-2);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .quick-filters button.active {
+      border-style: solid;
+      border-color: var(--orange);
+      background: var(--orange-soft);
+      color: var(--orange-deep);
+      font-weight: 600;
+    }
+
+    /* Shocking today's deals */
+    .shock {
+      margin-bottom: 36px;
+      animation: rise 0.7s var(--ease) 0.14s both;
+    }
+    .shock-banner {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 0;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid #ffd2a8;
+      background:
+        linear-gradient(120deg, #ff6a00 0%, #ff8a2b 42%, #ffb06a 100%);
+      box-shadow: 0 14px 36px rgba(255, 106, 0, 0.18);
+      min-height: 210px;
+    }
+    .shock-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #fff;
+      padding: 18px 14px;
+      position: relative;
+      isolation: isolate;
+    }
+    .shock-brand::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 30% 20%, rgba(255,255,255,0.28), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(0,0,0,0.08), transparent 40%);
+      z-index: -1;
+    }
+    .shock-icon {
+      width: 148px;
+      height: 148px;
+      border-radius: 28px;
+      background: #fff;
+      border: 2px solid rgba(255, 255, 255, 0.7);
+      display: grid;
+      place-items: center;
+      margin-bottom: 10px;
+      overflow: hidden;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.16);
+      animation: shockBounce 2.4s var(--ease) infinite;
+    }
+    .shock-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .shock-brand strong {
+      font-family: Outfit, "IBM Plex Sans KR", sans-serif;
+      font-size: 1.05rem;
+      letter-spacing: -0.04em;
+      line-height: 1.15;
+      display: block;
+    }
+    .shock-brand span {
+      display: block;
+      margin-top: 4px;
+      font-size: 0.78rem;
+      opacity: 0.92;
+    }
+    .shock-timer {
+      margin-top: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.18);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .shock-timer b {
+      font-family: Outfit, "IBM Plex Sans KR", sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    .shock-rail {
+      background: linear-gradient(180deg, #fff9f3 0%, #fff 100%);
+      padding: 16px;
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(168px, 1fr);
+      gap: 10px;
+      overflow-x: auto;
+      align-content: center;
+      -webkit-overflow-scrolling: touch;
+    }
+    .shock-rail::-webkit-scrollbar { height: 5px; }
+    .shock-rail::-webkit-scrollbar-thumb {
+      background: #ffc089;
+      border-radius: 999px;
+    }
+    .shock-card {
+      border: 1px solid #ffe0c2;
+      background: #fff;
+      border-radius: 16px;
+      padding: 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), border-color 0.2s var(--ease);
+      min-width: 0;
+    }
+    .shock-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--orange);
+      box-shadow: 0 10px 24px rgba(255, 106, 0, 0.12);
+    }
+    .shock-card .shot {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 12px;
+      background: linear-gradient(160deg, #fff1e4, #fff 65%);
+      display: grid;
+      place-items: center;
+      margin-bottom: 10px;
+      overflow: hidden;
+      position: relative;
+    }
+    .shock-card .shot img {
+      width: 76%;
+      height: 76%;
+      object-fit: contain;
+    }
+    .shock-tag {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: #ff2d2d;
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 6px;
+      letter-spacing: -0.02em;
+    }
+    .shock-card .name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .shock-card .off {
+      color: #ff2d2d;
+      font-weight: 800;
+      font-size: 0.8rem;
+      margin-bottom: 2px;
+    }
+    .shock-card .price {
+      font-family: Outfit, "IBM Plex Sans KR", sans-serif;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+    .shock-card .price small {
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .shock-card .was {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-decoration: line-through;
+      margin-top: 2px;
+    }
+
+    @keyframes shockBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-4px) scale(1.04); }
+    }
+
+    /* Sections */
+    .section {
+      margin-bottom: 42px;
+      animation: rise 0.7s var(--ease) 0.16s both;
+    }
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .section-head h2 {
+      font-family: Outfit, "IBM Plex Sans KR", sans-serif;
+      font-size: clamp(1.35rem, 2.4vw, 1.7rem);
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+    }
+    .section-head p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+    .meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .live {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .live i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--orange);
+      animation: pulse 1.8s infinite;
+    }
+
+    /* Top deals scroll */
+    .top-track {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(220px, 240px);
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+    }
+    .top-track::-webkit-scrollbar { height: 6px; }
+    .top-track::-webkit-scrollbar-thumb {
+      background: #e2c8b0;
+      border-radius: 999px;
+    }
+    .top-card {
+      scroll-snap-align: start;
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      cursor: pointer;
+      transition: transform 0.22s var(--ease), border-color 0.22s var(--ease), box-shadow 0.22s var(--ease);
+    }
+    .top-card:hover {
+      transform: translateY(-3px);
+      border-color: #ffc089;
+      box-shadow: var(--shadow);
+    }
+    .thumb {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      background: linear-gradient(160deg, #fff7ef, #fff 60%);
+      display: grid;
+      place-items: center;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .thumb img,
+    .rank-thumb img {
+      width: 78%;
+      height: 78%;
+      object-fit: contain;
+    }
+    .top-card .name {
+      font-weight: 700;
+      font-size: 0.98rem;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      background: var(--orange);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+    .price-main {
+      font-family: Outfit, "IBM Plex Sans KR", sans-serif;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+    .price-main small {
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .price-msrp {
+      margin-top: 4px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+    .deal-count {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--orange-deep);
+      font-weight: 600;
+    }
+
+    /* Ranking list */
+    .rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .rank-card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+    }
+    .rank-card.open,
+    .rank-card:hover {
+      border-color: #ffc089;
+      box-shadow: var(--shadow);
+    }
+    .rank-main {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 48px 88px 1fr auto;
+      gap: 16px;
+      align-items: center;
+      padding: 16px 18px;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+    }
+    .rank-num {
+      font-family: Outfit, "IBM Plex Sans KR", sans-serif;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #c9b5a4;
+      text-align: center;
+    }
+    .rank-card:nth-child(-n+3) .rank-num { color: var(--orange); }
+    .rank-thumb {
+      width: 88px;
+      height: 88px;
+      border-radius: 12px;
+      background: linear-gradient(160deg, #fff7ef, #fff 60%);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    .rank-info h3 {
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+    .rank-info .sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .rank-price {
+      text-align: right;
+      min-width: 150px;
+    }
+    .rank-price .badge { margin-bottom: 6px; }
+    .chev {
+      display: inline-block;
+      margin-left: 8px;
+      transition: transform 0.2s var(--ease);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .rank-card.open .chev { transform: rotate(180deg); }
+
+    .deal-panel {
+      display: none;
+      border-top: 1px solid var(--line);
+      background: #fffaf6;
+      padding: 8px 18px 16px;
+    }
+    .rank-card.open .deal-panel { display: block; animation: slide 0.25s var(--ease); }
+    .deal-row {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr 1.4fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid #f0e6dc;
+      font-size: 0.9rem;
+    }
+    .deal-row:last-child { border-bottom: 0; }
+    .deal-row .shop { font-weight: 700; }
+    .deal-row .type {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+    .deal-row .amount {
+      font-family: Outfit, "IBM Plex Sans KR", sans-serif;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+    .deal-row .amount.best { color: var(--orange); }
+    .deal-row .perk { color: var(--ink-2); font-size: 0.84rem; }
+    .deal-row .go {
+      border: 1px solid #ffc089;
+      background: var(--white);
+      color: var(--orange-deep);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 8px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .deal-row .go:hover {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: #fff;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 48px 16px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px dashed #e2c8b0;
+      border-radius: var(--radius);
+    }
+
+    /* About placeholder */
+    .about {
+      text-align: center;
+      padding: 40px 20px;
+      border-radius: 20px;
+      border: 1px dashed #e2c8b0;
+      background: rgba(255, 255, 255, 0.55);
+      margin-bottom: 48px;
+    }
+    .about h2 {
+      font-family: Outfit, "IBM Plex Sans KR", sans-serif;
+      margin-bottom: 8px;
+      letter-spacing: -0.03em;
+    }
+    .about p { color: var(--muted); margin-bottom: 18px; }
+    .about-image {
+      max-width: 420px;
+      margin: 0 auto;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      background:
+        linear-gradient(135deg, var(--orange-wash), #fff),
+        repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255, 106, 0, 0.05) 10px, rgba(255, 106, 0, 0.05) 20px);
+      display: grid;
+      place-items: center;
+      color: #c48a58;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.7);
+      padding: 28px 0 36px;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      justify-content: space-between;
+      align-items: start;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+    .footer strong {
+      display: block;
+      color: var(--ink);
+      font-family: Outfit, "IBM Plex Sans KR", sans-serif;
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .footer-links a:hover { color: var(--orange); }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slide {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(255, 106, 0, 0.45); }
+      70% { box-shadow: 0 0 0 8px rgba(255, 106, 0, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 106, 0, 0); }
+    }
+
+    @media (max-width: 820px) {
+      .nav { display: none; }
+      .bg-phones .phone { width: min(58vw, 300px); }
+      .bg-phones .phone-samsung-2,
+      .bg-phones .phone-apple-2 { display: none; }
+      .shock-banner { grid-template-columns: 1fr; }
+      .shock-brand {
+        flex-direction: row;
+        gap: 14px;
+        text-align: left;
+        padding: 16px;
+        justify-content: flex-start;
+      }
+      .shock-icon {
+        width: 88px;
+        height: 88px;
+        border-radius: 18px;
+        margin-bottom: 0;
+        flex-shrink: 0;
+      }
+      .shock-brand strong { font-size: 1.05rem; }
+      .shock-timer { margin-top: 8px; }
+      .rank-main {
+        grid-template-columns: 36px 68px 1fr;
+        gap: 12px;
+      }
+      .rank-price {
+        grid-column: 2 / -1;
+        text-align: left;
+        min-width: 0;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
+      }
+      .rank-thumb { width: 68px; height: 68px; }
+      .deal-row {
+        grid-template-columns: 1fr auto;
+        gap: 6px 12px;
+      }
+      .deal-row .perk { grid-column: 1 / -1; }
+      .deal-row .go { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+    }
+
+    @media (max-width: 520px) {
+      .hero { padding: 40px 0 28px; }
+      .header-cta { display: none; }
+      .region-btn .region-name { max-width: 64px; }
+      .region-btn .region-caption { display: none; }
+      .region-grid { grid-template-columns: repeat(3, 1fr); }
+      .region-menu { width: min(340px, calc(100vw - 16px)); }
+      .search { flex-direction: column; align-items: stretch; }
+      .search button { width: 100%; }
+      .toolbar { flex-direction: column; align-items: stretch; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-phones" aria-hidden="true">
+    <span class="phone phone-samsung-1"><img src="https://assets.moyoplan.com/image/phone/model/sku/galaxy_s_26_ultra_cobalt_violet.png" alt=""></span>
+    <span class="phone phone-samsung-2"><img src="https://assets.moyoplan.com/image/phone/model/sku/galaxy_z_fold8_lavender.png" alt=""></span>
+    <span class="phone phone-apple-1"><img src="https://assets.moyoplan.com/image/phone/model/sku/iPhone17_pro_cosmic_orange.png" alt=""></span>
+    <span class="phone phone-apple-2"><img src="https://assets.moyoplan.com/image/phone/model/sku/iPhone17_lavender.png" alt=""></span>
+  </div>
+
+  <header class="header">
+    <div class="wrap header-inner">
+      <a class="logo" href="#">
+        <span class="logo-mark">최저</span>
+        여기가 <em>최저가</em>
+      </a>
+      <nav class="nav">
+        <a href="#top-deals" class="active">최저가 TOP</a>
+        <a href="#ranking">전체 비교</a>
+        <a href="#about">회사소개</a>
+      </nav>
+      <div class="header-actions">
+        <div class="region-picker">
+          <button class="region-btn" type="button" id="regionBtn" aria-expanded="false" aria-haspopup="dialog" aria-controls="regionMenu">
+            <span class="region-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M12 21s6.5-5.2 6.5-10.2a6.5 6.5 0 1 0-13 0C5.5 15.8 12 21 12 21Z" stroke="currentColor" stroke-width="1.8"/>
+                <circle cx="12" cy="10.5" r="2.2" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M4.5 20.2h15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".85"/>
+              </svg>
+            </span>
+            <span class="region-text">
+              <span class="region-caption">지역별 찾기</span>
+              <span class="region-name" id="regionLabel">전국</span>
+            </span>
+            <span class="region-caret" aria-hidden="true">▼</span>
+          </button>
+          <div class="region-menu" id="regionMenu" role="dialog" aria-label="시·군·구 지역 선택">
+            <div class="region-menu-head">
+              <button type="button" class="region-back" id="regionBack" hidden aria-label="시·도로 돌아가기">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M15 5 8 12l7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+              <div class="region-menu-title">
+                <strong id="regionMenuTitle">시·도 선택</strong>
+                <span id="regionMenuSub">원하는 지역을 고르면 시별로 자세히 볼 수 있어요</span>
+              </div>
+            </div>
+            <div class="region-steps" aria-hidden="true">
+              <i class="on" id="stepSido"></i>
+              <i id="stepSigungu"></i>
+            </div>
+            <input class="region-search" id="regionSearch" type="search" placeholder="시·군·구 검색" autocomplete="off">
+            <div class="region-grid" id="regionGrid"></div>
+          </div>
+        </div>
+        <button class="header-cta" type="button" onclick="document.getElementById('q').focus()">가격 검색</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <h1 class="brand-lockup">
+          <span class="brand-soft">여기가</span>
+          <span class="brand-accent">최저가</span>
+        </h1>
+        <p class="hero-lead">모든 휴대폰 가격을 한눈에 비교하고, 지금 가장 좋은 가격을 편하게 찾아보세요.</p>
+        <form class="search" id="searchForm" role="search">
+          <input id="q" type="search" placeholder="기종명으로 검색 (예: 아이폰 17, 갤럭시 S26)" autocomplete="off">
+          <button type="submit">검색</button>
+        </form>
+        <div class="chips" id="chips">
+          <button type="button" class="chip" data-q="아이폰 17">아이폰 17</button>
+          <button type="button" class="chip" data-q="갤럭시 S26">갤럭시 S26</button>
+          <button type="button" class="chip" data-q="Z 플립">Z 플립</button>
+          <button type="button" class="chip" data-q="폴드">폴드</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <div class="toolbar">
+        <div class="brand-tabs" id="brandTabs">
+          <button type="button" data-brand="all" class="active">전체</button>
+          <button type="button" data-brand="galaxy">갤럭시</button>
+          <button type="button" data-brand="iphone">아이폰</button>
+        </div>
+        <div class="sorts" id="sorts">
+          <button type="button" data-sort="price" class="active">최저가순</button>
+          <button type="button" data-sort="discount">할인율순</button>
+          <button type="button" data-sort="popular">인기순</button>
+        </div>
+      </div>
+
+      <div class="quick-filters" id="quickFilters">
+        <button type="button" data-filter="under100">100만 이하</button>
+        <button type="button" data-filter="disc50">50% 이상 할인</button>
+        <button type="button" data-filter="256">256GB</button>
+        <button type="button" data-filter="512">512GB</button>
+      </div>
+
+      <section class="shock" id="shock-deals" aria-labelledby="shockTitle">
+        <div class="shock-banner">
+          <div class="shock-brand">
+            <div class="shock-icon">
+              <img src="shocking-deal-icon.png" alt="쇼킹특가" width="148" height="148" id="shockTitle">
+            </div>
+            <div>
+              <strong>오늘의 특가</strong>
+              <span>쇼킹특가 · 오늘만 이 가격</span>
+              <div class="shock-timer">마감까지 <b id="shockCountdown">00:00:00</b></div>
+            </div>
+          </div>
+          <div class="shock-rail" id="shockRail"></div>
+        </div>
+      </section>
+
+      <section class="section" id="top-deals">
+        <div class="section-head">
+          <div>
+            <h2>이번 주 최저가 TOP</h2>
+            <p>할인율이 높은 인기 모델만 모았어요</p>
+          </div>
+          <div class="meta live"><i></i> 샘플 데이터</div>
+        </div>
+        <div class="top-track" id="topTrack"></div>
+      </section>
+
+      <section class="section" id="ranking">
+        <div class="section-head">
+          <div>
+            <h2>전체 모델 가격 랭킹</h2>
+            <p>카드를 누르면 판매처별 가격이 펼쳐집니다</p>
+          </div>
+          <div class="meta" id="resultCount"></div>
+        </div>
+        <div class="rank-list" id="rankList"></div>
+        <div class="empty" id="emptyState" hidden>조건에 맞는 모델이 없습니다. 필터를 바꿔보세요.</div>
+      </section>
+
+      <section class="about" id="about">
+        <h2>회사 소개</h2>
+        <p>회사 소개 문구와 이미지는 추후 추가 예정입니다.</p>
+        <div class="about-image">이미지 자리 (placeholder)</div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div>
+        <strong>여기가최저가</strong>
+        핸드폰 최저가 비교 서비스 · 데모용 샘플 데이터입니다.<br>
+        사업자 정보 · 주소는 추후 추가 예정입니다.
+      </div>
+      <div class="footer-links">
+        <a href="#about">회사소개</a>
+        <a href="#about">이용안내</a>
+        <a href="#about">고객센터</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const IMG = "https://assets.moyoplan.com/image/phone/model/sku/";
+
+    const PHONES = [
+      {
+        id: "zf8", brand: "galaxy", name: "갤럭시 Z 폴드8", storage: "256GB",
+        msrp: 2278100, popular: 99,
+        image: IMG + "galaxy_z_fold8_lavender.png",
+        stores: [
+          { shop: "쿠팡", price: 1228100, type: "자급제", perk: "로켓배송 · 무이자" },
+          { shop: "11번가", price: 1245000, type: "자급제", perk: "카드할인 3%" },
+          { shop: "삼성닷컴", price: 1299000, type: "자급제", perk: "공식몰 사은품" },
+          { shop: "KT Shop", price: 1180000, type: "통신사", perk: "요금제 약정 조건" }
+        ]
+      },
+      {
+        id: "zf8u", brand: "galaxy", name: "갤럭시 Z 폴드8 울트라", storage: "256GB",
+        msrp: 2577300, popular: 94,
+        image: IMG + "galaxy_z_fold8_ultra_violet_shadow.png",
+        stores: [
+          { shop: "네이버쇼핑", price: 1497300, type: "자급제", perk: "N페이 적립" },
+          { shop: "G마켓", price: 1520000, type: "자급제", perk: "스마일클럽" },
+          { shop: "삼성닷컴", price: 1577300, type: "자급제", perk: "교육할인 가능" }
+        ]
+      },
+      {
+        id: "zflip8", brand: "galaxy", name: "갤럭시 Z 플립8", storage: "256GB",
+        msrp: 1683000, popular: 91,
+        image: IMG + "galaxy_z_flip8_pink.png",
+        stores: [
+          { shop: "쿠팡", price: 603000, type: "자급제", perk: "로켓배송" },
+          { shop: "11번가", price: 628000, type: "자급제", perk: "청구할인" },
+          { shop: "SKT", price: 580000, type: "통신사", perk: "신규/기변 혜택" }
+        ]
+      },
+      {
+        id: "s26", brand: "galaxy", name: "갤럭시 S26", storage: "256GB",
+        msrp: 1254000, popular: 97,
+        image: IMG + "galaxy_s_26_cobalt_violet.png",
+        stores: [
+          { shop: "쿠팡", price: 184000, type: "자급제", perk: "특가 · 로켓배송" },
+          { shop: "G마켓", price: 199000, type: "자급제", perk: "오늘출발" },
+          { shop: "LG U+", price: 165000, type: "통신사", perk: "공시지원금 적용" },
+          { shop: "삼성닷컴", price: 245000, type: "자급제", perk: "공식몰" }
+        ]
+      },
+      {
+        id: "s26u", brand: "galaxy", name: "갤럭시 S26 울트라", storage: "256GB",
+        msrp: 1797400, popular: 93,
+        image: IMG + "galaxy_s_26_ultra_cobalt_violet.png",
+        stores: [
+          { shop: "네이버쇼핑", price: 727400, type: "자급제", perk: "최저가 보상" },
+          { shop: "쿠팡", price: 749000, type: "자급제", perk: "로켓배송" },
+          { shop: "KT Shop", price: 699000, type: "통신사", perk: "기기변경 혜택" }
+        ]
+      },
+      {
+        id: "s26p", brand: "galaxy", name: "갤럭시 S26 플러스", storage: "256GB",
+        msrp: 1452000, popular: 86,
+        image: IMG + "galaxy_s_26_plus_sky_blue.png",
+        stores: [
+          { shop: "11번가", price: 382000, type: "자급제", perk: "T멤버십" },
+          { shop: "쿠팡", price: 399000, type: "자급제", perk: "로켓배송" },
+          { shop: "SKT", price: 350000, type: "통신사", perk: "선택약정" }
+        ]
+      },
+      {
+        id: "ip17", brand: "iphone", name: "아이폰 17", storage: "256GB",
+        msrp: 1287000, popular: 98,
+        image: IMG + "iPhone17_lavender.png",
+        stores: [
+          { shop: "쿠팡", price: 687000, type: "자급제", perk: "로켓배송" },
+          { shop: "애플 공식", price: 1287000, type: "자급제", perk: "공식몰" },
+          { shop: "네이버쇼핑", price: 699000, type: "자급제", perk: "N페이 적립" },
+          { shop: "KT Shop", price: 640000, type: "통신사", perk: "약정 조건" }
+        ]
+      },
+      {
+        id: "ip17p", brand: "iphone", name: "아이폰 17 프로", storage: "256GB",
+        msrp: 1782000, popular: 96,
+        image: IMG + "iPhone17_pro_cosmic_orange.png",
+        stores: [
+          { shop: "쿠팡", price: 637000, type: "자급제", perk: "특가 딜" },
+          { shop: "G마켓", price: 659000, type: "자급제", perk: "카드할인" },
+          { shop: "SKT", price: 590000, type: "통신사", perk: "신규 가입 혜택" }
+        ]
+      },
+      {
+        id: "ip17pm", brand: "iphone", name: "아이폰 17 프로맥스", storage: "256GB",
+        msrp: 1980000, popular: 90,
+        image: IMG + "iPhone17_pro_max_deep_blue.png",
+        stores: [
+          { shop: "네이버쇼핑", price: 1191000, type: "자급제", perk: "N페이" },
+          { shop: "애플 공식", price: 1980000, type: "자급제", perk: "공식몰" },
+          { shop: "11번가", price: 1215000, type: "자급제", perk: "무이자" }
+        ]
+      },
+      {
+        id: "ipair", brand: "iphone", name: "아이폰 에어", storage: "256GB",
+        msrp: 1584000, popular: 88,
+        image: IMG + "iPhone_air_sky_blue.png",
+        stores: [
+          { shop: "쿠팡", price: 444000, type: "자급제", perk: "로켓배송" },
+          { shop: "G마켓", price: 468000, type: "자급제", perk: "스마일캐시" },
+          { shop: "LG U+", price: 420000, type: "통신사", perk: "공시지원" }
+        ]
+      },
+      {
+        id: "ip16", brand: "iphone", name: "아이폰 16", storage: "128GB",
+        msrp: 1243000, popular: 85,
+        image: IMG + "iphone_16_ultramarine.png",
+        stores: [
+          { shop: "쿠팡", price: 153000, type: "자급제", perk: "재고 특가" },
+          { shop: "옥션", price: 168000, type: "자급제", perk: "청구할인" },
+          { shop: "KT Shop", price: 140000, type: "통신사", perk: "기변 혜택" }
+        ]
+      },
+      {
+        id: "s25u", brand: "galaxy", name: "갤럭시 S25 울트라", storage: "512GB",
+        msrp: 1698400, popular: 82,
+        image: IMG + "galaxy_s_25_ultra_titanium_silver_blue.png",
+        stores: [
+          { shop: "삼성닷컴", price: 978400, type: "자급제", perk: "공식몰" },
+          { shop: "쿠팡", price: 959000, type: "자급제", perk: "로켓배송" },
+          { shop: "네이버쇼핑", price: 965000, type: "자급제", perk: "최저가 보상" }
+        ]
+      }
+    ];
+
+    const REGION_DATA = {
+      "전국": [],
+      "서울": ["강남구","강동구","강북구","강서구","관악구","광진구","구로구","금천구","노원구","도봉구","동대문구","동작구","마포구","서대문구","서초구","성동구","성북구","송파구","양천구","영등포구","용산구","은평구","종로구","중구","중랑구"],
+      "경기": ["수원시","성남시","용인시","고양시","화성시","부천시","안산시","안양시","남양주시","평택시","의정부시","시흥시","파주시","김포시","광명시","광주시","군포시","하남시","오산시","이천시","안성시","의왕시","양주시","구리시","포천시","동두천시","과천시","여주시","양평군","가평군","연천군"],
+      "인천": ["중구","동구","미추홀구","연수구","남동구","부평구","계양구","서구","강화군","옹진군"],
+      "부산": ["중구","서구","동구","영도구","부산진구","동래구","남구","북구","해운대구","사하구","금정구","강서구","연제구","수영구","사상구","기장군"],
+      "대구": ["중구","동구","서구","남구","북구","수성구","달서구","달성군","군위군"],
+      "광주": ["동구","서구","남구","북구","광산구"],
+      "대전": ["동구","중구","서구","유성구","대덕구"],
+      "울산": ["중구","남구","동구","북구","울주군"],
+      "세종": ["세종시"],
+      "강원": ["춘천시","원주시","강릉시","동해시","태백시","속초시","삼척시","홍천군","횡성군","영월군","평창군","정선군","철원군","화천군","양구군","인제군","고성군","양양군"],
+      "충북": ["청주시","충주시","제천시","보은군","옥천군","영동군","증평군","진천군","괴산군","음성군","단양군"],
+      "충남": ["천안시","공주시","보령시","아산시","서산시","논산시","계룡시","당진시","금산군","부여군","서천군","청양군","홍성군","예산군","태안군"],
+      "전북": ["전주시","군산시","익산시","정읍시","남원시","김제시","완주군","진안군","무주군","장수군","임실군","순창군","고창군","부안군"],
+      "전남": ["목포시","여수시","순천시","나주시","광양시","담양군","곡성군","구례군","고흥군","보성군","화순군","장흥군","강진군","해남군","영암군","무안군","함평군","영광군","장성군","완도군","진도군","신안군"],
+      "경북": ["포항시","경주시","김천시","안동시","구미시","영주시","영천시","상주시","문경시","경산시","의성군","청송군","영양군","영덕군","청도군","고령군","성주군","칠곡군","예천군","봉화군","울진군","울릉군"],
+      "경남": ["창원시","진주시","통영시","사천시","김해시","밀양시","거제시","양산시","의령군","함안군","창녕군","고성군","남해군","하동군","산청군","함양군","거창군","합천군"],
+      "제주": ["제주시","서귀포시"]
+    };
+
+    const savedRegion = (() => {
+      try { return JSON.parse(localStorage.getItem("ygcj_region_v2") || "null"); }
+      catch { return null; }
+    })();
+
+    const state = {
+      brand: "all",
+      sort: "price",
+      q: "",
+      sido: savedRegion?.sido || "전국",
+      sigungu: savedRegion?.sigungu || "",
+      regionStep: "sido",
+      regionDraftSido: savedRegion?.sido || "전국",
+      filters: new Set(),
+      openId: null
+    };
+
+    const regionLabelText = () =>
+      state.sido === "전국" ? "전국" : (state.sigungu ? state.sigungu : state.sido + " 전체");
+
+    const regionFullText = () =>
+      state.sido === "전국" ? "전국" : (state.sigungu ? `${state.sido} ${state.sigungu}` : `${state.sido} 전체`);
+
+    const won = (n) => n.toLocaleString("ko-KR") + "원";
+    const minPrice = (p) => Math.min(...p.stores.map((s) => s.price));
+    const discount = (p) => Math.round((1 - minPrice(p) / p.msrp) * 100);
+
+    function enrich(p) {
+      return { ...p, min: minPrice(p), discount: discount(p), deals: p.stores.length };
+    }
+
+    function applyFilters() {
+      let list = PHONES.map(enrich);
+
+      if (state.brand !== "all") {
+        list = list.filter((p) => p.brand === state.brand);
+      }
+      if (state.q) {
+        const q = state.q.toLowerCase().replace(/\s+/g, "");
+        list = list.filter((p) =>
+          (p.name + p.storage).toLowerCase().replace(/\s+/g, "").includes(q)
+        );
+      }
+      if (state.filters.has("under100")) list = list.filter((p) => p.min <= 1000000);
+      if (state.filters.has("disc50")) list = list.filter((p) => p.discount >= 50);
+      if (state.filters.has("256")) list = list.filter((p) => p.storage === "256GB");
+      if (state.filters.has("512")) list = list.filter((p) => p.storage === "512GB");
+
+      if (state.sort === "price") list.sort((a, b) => a.min - b.min);
+      if (state.sort === "discount") list.sort((a, b) => b.discount - a.discount);
+      if (state.sort === "popular") list.sort((a, b) => b.popular - a.popular);
+
+      return list;
+    }
+
+    function openPhone(id) {
+      state.openId = id;
+      renderRanking();
+      document.getElementById("ranking").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function renderShock() {
+      const list = PHONES.map(enrich)
+        .sort((a, b) => b.discount - a.discount || a.min - b.min)
+        .slice(0, 4);
+      const el = document.getElementById("shockRail");
+      el.innerHTML = list.map((p, i) => `
+        <button type="button" class="shock-card" data-id="${p.id}">
+          <div class="shot">
+            <span class="shock-tag">${i === 0 ? "HOT" : "특가"}</span>
+            <img src="${p.image}" alt="${p.name}" loading="lazy">
+          </div>
+          <div class="name">${p.name}</div>
+          <div class="off">${p.discount}% 할인</div>
+          <div class="price">${won(p.min).replace("원", "")}<small>원~</small></div>
+          <div class="was">${won(p.msrp)}</div>
+        </button>
+      `).join("");
+
+      el.querySelectorAll(".shock-card").forEach((card) => {
+        card.addEventListener("click", () => openPhone(card.dataset.id));
+      });
+    }
+
+    function startShockCountdown() {
+      const target = new Date();
+      target.setHours(23, 59, 59, 999);
+      const tick = () => {
+        const diff = Math.max(0, target - Date.now());
+        const h = String(Math.floor(diff / 3600000)).padStart(2, "0");
+        const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+        const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+        const el = document.getElementById("shockCountdown");
+        if (el) el.textContent = `${h}:${m}:${s}`;
+      };
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    function renderTop(list) {
+      const top = [...list].sort((a, b) => b.discount - a.discount).slice(0, 6);
+      const el = document.getElementById("topTrack");
+      el.innerHTML = top.map((p) => `
+        <article class="top-card" data-id="${p.id}">
+          <div class="thumb"><img src="${p.image}" alt="${p.name}" loading="lazy"></div>
+          <div class="name">${p.name}</div>
+          <div class="badge">${p.discount}% 할인</div>
+          <div class="price-main">${won(p.min).replace("원", "")}<small>원~</small></div>
+          <div class="price-msrp">출고가 ${won(p.msrp)}</div>
+          <div class="deal-count">${p.deals}개 쇼핑몰 비교</div>
+        </article>
+      `).join("");
+
+      el.querySelectorAll(".top-card").forEach((card) => {
+        card.addEventListener("click", () => openPhone(card.dataset.id));
+      });
+    }
+
+    function renderRanking() {
+      const list = applyFilters();
+      const box = document.getElementById("rankList");
+      const empty = document.getElementById("emptyState");
+      document.getElementById("resultCount").textContent =
+        state.sido === "전국"
+          ? `${list.length}개 모델`
+          : `${regionFullText()} · ${list.length}개 모델`;
+
+      if (!list.length) {
+        box.innerHTML = "";
+        empty.hidden = false;
+        renderTop(PHONES.map(enrich));
+        return;
+      }
+      empty.hidden = true;
+
+      box.innerHTML = list.map((p, i) => {
+        const open = state.openId === p.id;
+        const stores = [...p.stores].sort((a, b) => a.price - b.price);
+        const best = stores[0].price;
+        return `
+          <article class="rank-card ${open ? "open" : ""}" data-id="${p.id}">
+            <button type="button" class="rank-main" aria-expanded="${open}">
+              <div class="rank-num">${i + 1}</div>
+              <div class="rank-thumb"><img src="${p.image}" alt="${p.name}" loading="lazy"></div>
+              <div class="rank-info">
+                <h3>${p.name}</h3>
+                <div class="sub">${p.storage} · 출고가 ${won(p.msrp)} · ${p.deals}개 딜 비교중</div>
+              </div>
+              <div class="rank-price">
+                <span class="badge">${p.discount}%</span>
+                <div class="price-main">${won(p.min).replace("원", "")}<small>원~</small></div>
+                <span class="chev">▼</span>
+              </div>
+            </button>
+            <div class="deal-panel">
+              ${stores.map((s) => `
+                <div class="deal-row">
+                  <div>
+                    <div class="shop">${s.shop}</div>
+                    <div class="type">${s.type}</div>
+                  </div>
+                  <div class="amount ${s.price === best ? "best" : ""}">${won(s.price)}</div>
+                  <div class="perk">${s.perk}</div>
+                  <a class="go" href="#" onclick="return false;">바로가기</a>
+                </div>
+              `).join("")}
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      box.querySelectorAll(".rank-main").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.closest(".rank-card").dataset.id;
+          state.openId = state.openId === id ? null : id;
+          renderRanking();
+        });
+      });
+
+      renderTop(list);
+    }
+
+    function persistRegion() {
+      localStorage.setItem("ygcj_region_v2", JSON.stringify({
+        sido: state.sido,
+        sigungu: state.sigungu
+      }));
+      document.getElementById("regionLabel").textContent = regionLabelText();
+    }
+
+    function applyRegion(sido, sigungu = "") {
+      state.sido = sido;
+      state.sigungu = sigungu;
+      persistRegion();
+      closeRegionMenu();
+      renderRanking();
+    }
+
+    function renderRegionGrid(query = "") {
+      const grid = document.getElementById("regionGrid");
+      const q = query.trim().toLowerCase();
+      const back = document.getElementById("regionBack");
+      const title = document.getElementById("regionMenuTitle");
+      const sub = document.getElementById("regionMenuSub");
+      const search = document.getElementById("regionSearch");
+      const stepSido = document.getElementById("stepSido");
+      const stepSigungu = document.getElementById("stepSigungu");
+
+      if (state.regionStep === "sido") {
+        back.hidden = true;
+        title.textContent = "시·도 선택";
+        sub.textContent = "원하는 지역을 고르면 시별로 자세히 볼 수 있어요";
+        search.placeholder = "시·도 검색";
+        stepSido.classList.add("on");
+        stepSigungu.classList.remove("on");
+
+        const list = Object.keys(REGION_DATA).filter((name) =>
+          !q || name.toLowerCase().includes(q)
+        );
+
+        if (!list.length) {
+          grid.innerHTML = `<div class="region-empty">검색 결과가 없습니다</div>`;
+          return;
+        }
+
+        grid.innerHTML = list.map((name) => {
+          const isActive = state.sido === name;
+          const child = name !== "전국";
+          return `
+            <button type="button" data-sido="${name}" class="${isActive ? "active" : ""} ${child ? "has-child" : ""}">
+              ${name}
+            </button>
+          `;
+        }).join("");
+        return;
+      }
+
+      // sigungu step
+      const sido = state.regionDraftSido;
+      back.hidden = false;
+      title.textContent = `${sido} · 시·군·구`;
+      sub.textContent = "세부 지역을 선택하세요";
+      search.placeholder = `${sido} 시·군·구 검색`;
+      stepSido.classList.add("on");
+      stepSigungu.classList.add("on");
+
+      const cities = REGION_DATA[sido] || [];
+      const filtered = cities.filter((c) => !q || c.toLowerCase().includes(q));
+      const items = [
+        { name: `${sido} 전체`, value: "", all: true },
+        ...filtered.map((c) => ({ name: c, value: c, all: false }))
+      ];
+
+      if (!filtered.length && q) {
+        grid.innerHTML = `<div class="region-empty">검색 결과가 없습니다</div>`;
+        return;
+      }
+
+      grid.innerHTML = items.map((item) => {
+        const isActive = state.sido === sido && state.sigungu === item.value;
+        return `
+          <button type="button" data-sigungu="${item.value}" class="${isActive ? "active" : ""}">
+            ${item.name}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function openRegionMenu() {
+      const btn = document.getElementById("regionBtn");
+      const menu = document.getElementById("regionMenu");
+      state.regionStep = "sido";
+      state.regionDraftSido = state.sido;
+      document.getElementById("regionSearch").value = "";
+      menu.classList.add("open");
+      btn.setAttribute("aria-expanded", "true");
+      renderRegionGrid();
+    }
+
+    function closeRegionMenu() {
+      const btn = document.getElementById("regionBtn");
+      const menu = document.getElementById("regionMenu");
+      menu.classList.remove("open");
+      btn.setAttribute("aria-expanded", "false");
+      state.regionStep = "sido";
+    }
+
+    function bindRegionUI() {
+      persistRegion();
+      renderRegionGrid();
+
+      document.getElementById("regionBtn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        const open = document.getElementById("regionMenu").classList.contains("open");
+        if (open) closeRegionMenu();
+        else openRegionMenu();
+      });
+
+      document.getElementById("regionBack").addEventListener("click", (e) => {
+        e.stopPropagation();
+        state.regionStep = "sido";
+        document.getElementById("regionSearch").value = "";
+        renderRegionGrid();
+      });
+
+      document.getElementById("regionSearch").addEventListener("input", (e) => {
+        renderRegionGrid(e.target.value);
+      });
+
+      document.getElementById("regionGrid").addEventListener("click", (e) => {
+        const sidoBtn = e.target.closest("button[data-sido]");
+        const cityBtn = e.target.closest("button[data-sigungu]");
+
+        if (sidoBtn) {
+          const sido = sidoBtn.dataset.sido;
+          if (sido === "전국") {
+            applyRegion("전국", "");
+            return;
+          }
+          state.regionDraftSido = sido;
+          state.regionStep = "sigungu";
+          document.getElementById("regionSearch").value = "";
+          renderRegionGrid();
+          return;
+        }
+
+        if (cityBtn) {
+          applyRegion(state.regionDraftSido, cityBtn.dataset.sigungu || "");
+        }
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest(".region-picker")) closeRegionMenu();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeRegionMenu();
+      });
+    }
+
+    function bindUI() {
+      bindRegionUI();
+
+      document.getElementById("brandTabs").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        state.brand = btn.dataset.brand;
+        [...e.currentTarget.children].forEach((b) => b.classList.toggle("active", b === btn));
+        renderRanking();
+      });
+
+      document.getElementById("sorts").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        state.sort = btn.dataset.sort;
+        [...e.currentTarget.children].forEach((b) => b.classList.toggle("active", b === btn));
+        renderRanking();
+      });
+
+      document.getElementById("quickFilters").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        const key = btn.dataset.filter;
+        if (state.filters.has(key)) state.filters.delete(key);
+        else state.filters.add(key);
+        btn.classList.toggle("active");
+        renderRanking();
+      });
+
+      document.getElementById("searchForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        state.q = document.getElementById("q").value.trim();
+        renderRanking();
+        document.getElementById("ranking").scrollIntoView({ behavior: "smooth" });
+      });
+
+      document.getElementById("chips").addEventListener("click", (e) => {
+        const chip = e.target.closest(".chip");
+        if (!chip) return;
+        document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        document.getElementById("q").value = chip.dataset.q;
+        state.q = chip.dataset.q;
+        renderRanking();
+      });
+    }
+
+    bindUI();
+    renderShock();
+    startShockCountdown();
+    renderRanking();
+  </script>
+</body>
+</html>
