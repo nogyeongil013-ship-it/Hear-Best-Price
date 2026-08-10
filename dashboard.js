@@ -220,9 +220,11 @@
   function fillSelect(id, values, allLabel = "전체") {
     const el = document.getElementById(id);
     if (!el) return;
+    const prev = el.value;
     el.innerHTML =
       `<option value="">${allLabel}</option>` +
       values.map((v) => `<option value="${v}">${v}</option>`).join("");
+    if ([...el.options].some((o) => o.value === prev)) el.value = prev;
   }
 
   function filteredSales() {
