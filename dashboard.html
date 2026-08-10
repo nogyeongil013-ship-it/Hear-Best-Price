@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sales Pulse — 엑셀 데이터 대시보드</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <h1>Sales Pulse</h1>
+        </div>
+        <p>sample-data.xlsx 시트별 현황을 한 화면에서 확인합니다.</p>
+      </div>
+      <div class="meta">
+        <span class="chip">시트 <strong>4</strong></span>
+        <span class="chip">데이터 <strong id="meta-rows">—</strong></span>
+        <span class="chip">평균 달성률 <strong id="meta-achieve">—</strong></span>
+      </div>
+    </header>
+
+    <nav class="nav" aria-label="시트 내비게이션">
+      <button type="button" data-panel="overview" class="active">전체 요약</button>
+      <button type="button" data-panel="sales">매출현황</button>
+      <button type="button" data-panel="products">제품목록</button>
+      <button type="button" data-panel="customers">고객현황</button>
+      <button type="button" data-panel="monthly">월별실적</button>
+    </nav>
+
+    <!-- Overview -->
+    <section class="panel active" id="panel-overview">
+      <div class="kpis">
+        <article class="kpi">
+          <div class="label">총 매출액</div>
+          <div class="value" id="kpi-sales">—</div>
+          <div class="sub" id="kpi-sales-sub">—</div>
+        </article>
+        <article class="kpi">
+          <div class="label">총 순이익</div>
+          <div class="value" id="kpi-profit">—</div>
+          <div class="sub" id="kpi-profit-sub">—</div>
+        </article>
+        <article class="kpi">
+          <div class="label">총 주문수</div>
+          <div class="value" id="kpi-orders">—</div>
+          <div class="sub" id="kpi-orders-sub">—</div>
+        </article>
+        <article class="kpi">
+          <div class="label">활성 고객</div>
+          <div class="value" id="kpi-customers">—</div>
+          <div class="sub" id="kpi-customers-sub">—</div>
+        </article>
+      </div>
+
+      <div class="grid">
+        <article class="card span-8">
+          <div class="card-head">
+            <h2>일별 매출 · 순이익</h2>
+            <p>매출현황 시트</p>
+          </div>
+          <div class="chart-box"><canvas id="chart-overview-trend"></canvas></div>
+        </article>
+        <article class="card span-4">
+          <div class="card-head">
+            <h2>채널별 매출</h2>
+            <p>비중 비교</p>
+          </div>
+          <div class="chart-box"><canvas id="chart-overview-channel"></canvas></div>
+        </article>
+        <article class="card span-12">
+          <div class="card-head">
+            <h2>월별 목표 대비 실적</h2>
+            <p>월별실적 시트</p>
+          </div>
+          <div class="chart-box"><canvas id="chart-overview-monthly"></canvas></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Sales -->
+    <section class="panel" id="panel-sales">
+      <div class="toolbar">
+        <select class="select" id="filter-channel" aria-label="채널 필터"></select>
+        <select class="select" id="filter-region" aria-label="지역 필터"></select>
+        <select class="select" id="filter-category" aria-label="제품군 필터"></select>
+      </div>
+      <div class="kpis">
+        <article class="kpi">
+          <div class="label">필터 매출</div>
+          <div class="value" id="sales-kpi-1">—</div>
+          <div class="sub">선택 조건 합계</div>
+        </article>
+        <article class="kpi">
+          <div class="label">필터 순이익</div>
+          <div class="value" id="sales-kpi-2">—</div>
+          <div class="sub">선택 조건 합계</div>
+        </article>
+        <article class="kpi">
+          <div class="label">할인액</div>
+          <div class="value" id="sales-kpi-3">—</div>
+          <div class="sub">선택 조건 합계</div>
+        </article>
+        <article class="kpi">
+          <div class="label">주문수</div>
+          <div class="value" id="sales-kpi-4">—</div>
+          <div class="sub">선택 조건 합계</div>
+        </article>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <div class="card-head">
+            <h2>지역별 매출</h2>
+            <p>필터 반영</p>
+          </div>
+          <div class="chart-box"><canvas id="chart-sales-region"></canvas></div>
+        </article>
+        <article class="card">
+          <div class="card-head">
+            <h2>제품군별 매출</h2>
+            <p>필터 반영</p>
+          </div>
+          <div class="chart-box"><canvas id="chart-sales-category"></canvas></div>
+        </article>
+        <article class="card span-12">
+          <div class="card-head">
+            <h2>매출 상세 테이블</h2>
+            <p>매출현황 시트 원본</p>
+          </div>
+          <div class="table-wrap">
+            <table id="sales-table">
+              <thead>
+                <tr>
+                  <th>날짜</th><th>채널</th><th>지역</th><th>제품군</th>
+                  <th class="num">주문수</th><th class="num">매출액</th>
+                  <th class="num">할인액</th><th class="num">순이익</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Products -->
+    <section class="panel" id="panel-products">
+      <div class="toolbar">
+        <input class="search" id="product-search" type="search" placeholder="SKU, 제품명, 브랜드, 카테고리 검색">
+      </div>
+      <div class="kpis">
+        <article class="kpi">
+          <div class="label">제품 수</div>
+          <div class="value" id="product-kpi-1">—</div>
+          <div class="sub">검색 결과</div>
+        </article>
+        <article class="kpi">
+          <div class="label">총 판매량</div>
+          <div class="value" id="product-kpi-2">—</div>
+          <div class="sub">누적 판매</div>
+        </article>
+        <article class="kpi">
+          <div class="label">평균 평점</div>
+          <div class="value" id="product-kpi-3">—</div>
+          <div class="sub">검색 결과 기준</div>
+        </article>
+        <article class="kpi">
+          <div class="label">재고 주의</div>
+          <div class="value" id="product-kpi-4">—</div>
+          <div class="sub">재고 50 미만</div>
+        </article>
+      </div>
+      <div class="grid">
+        <article class="card span-8">
+          <div class="card-head">
+            <h2>제품별 판매량</h2>
+            <p>제품목록 시트</p>
+          </div>
+          <div class="chart-box"><canvas id="chart-product-sales"></canvas></div>
+        </article>
+        <article class="card span-4">
+          <div class="card-head">
+            <h2>브랜드 판매 비중</h2>
+            <p>판매량 기준</p>
+          </div>
+          <div class="chart-box"><canvas id="chart-product-brand"></canvas></div>
+        </article>
+        <article class="card span-12">
+          <div class="card-head">
+            <h2>제품 상세 테이블</h2>
+            <p>재고·평점·판매량</p>
+          </div>
+          <div class="table-wrap">
+            <table id="product-table">
+              <thead>
+                <tr>
+                  <th>SKU</th><th>제품명</th><th>브랜드</th><th>카테고리</th>
+                  <th class="num">정가</th><th class="num">할인가</th>
+                  <th>재고</th><th class="center">평점</th><th class="num">판매량</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Customers -->
+    <section class="panel" id="panel-customers">
+      <div class="toolbar">
+        <input class="search" id="customer-search" type="search" placeholder="고객ID, 이름, 지역 검색">
+        <select class="select" id="filter-grade" aria-label="등급 필터"></select>
+      </div>
+      <div class="kpis">
+        <article class="kpi">
+          <div class="label">고객 수</div>
+          <div class="value" id="customer-kpi-1">—</div>
+          <div class="sub">필터 결과</div>
+        </article>
+        <article class="kpi">
+          <div class="label">누적구매 합계</div>
+          <div class="value" id="customer-kpi-2">—</div>
+          <div class="sub">필터 결과</div>
+        </article>
+        <article class="kpi">
+          <div class="label">평균 방문</div>
+          <div class="value" id="customer-kpi-3">—</div>
+          <div class="sub">회</div>
+        </article>
+        <article class="kpi">
+          <div class="label">활성 고객</div>
+          <div class="value" id="customer-kpi-4">—</div>
+          <div class="sub">활성 = Y</div>
+        </article>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <div class="card-head">
+            <h2>등급별 누적구매</h2>
+            <p>고객현황 시트</p>
+          </div>
+          <div class="chart-box"><canvas id="chart-customer-grade"></canvas></div>
+        </article>
+        <article class="card">
+          <div class="card-head">
+            <h2>지역별 구매 비중</h2>
+            <p>누적구매 기준</p>
+          </div>
+          <div class="chart-box"><canvas id="chart-customer-region"></canvas></div>
+        </article>
+        <article class="card span-12">
+          <div class="card-head">
+            <h2>고객 상세 테이블</h2>
+            <p>등급 · 활성 상태</p>
+          </div>
+          <div class="table-wrap">
+            <table id="customer-table">
+              <thead>
+                <tr>
+                  <th>고객ID</th><th>이름</th><th>등급</th><th>가입일</th><th>지역</th>
+                  <th class="num">누적구매</th><th class="num">방문횟수</th>
+                  <th>최근구매일</th><th class="center">활성</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Monthly -->
+    <section class="panel" id="panel-monthly">
+      <div class="kpis">
+        <article class="kpi">
+          <div class="label">누적 실제매출</div>
+          <div class="value" id="monthly-kpi-1">—</div>
+          <div class="sub">12개월 합계</div>
+        </article>
+        <article class="kpi">
+          <div class="label">누적 달성률</div>
+          <div class="value" id="monthly-kpi-2">—</div>
+          <div class="sub">실제 / 목표</div>
+        </article>
+        <article class="kpi">
+          <div class="label">평균 ROAS</div>
+          <div class="value" id="monthly-kpi-3">—</div>
+          <div class="sub">광고 효율</div>
+        </article>
+        <article class="kpi">
+          <div class="label">순증 고객</div>
+          <div class="value" id="monthly-kpi-4">—</div>
+          <div class="sub">신규 − 이탈</div>
+        </article>
+      </div>
+      <div class="grid">
+        <article class="card span-8">
+          <div class="card-head">
+            <h2>목표 vs 실제 매출</h2>
+            <p>월별실적 시트</p>
+          </div>
+          <div class="chart-box"><canvas id="chart-monthly-goal"></canvas></div>
+        </article>
+        <article class="card span-4">
+          <div class="card-head">
+            <h2>월별 ROAS</h2>
+            <p>25 이상 강조</p>
+          </div>
+          <div class="chart-box"><canvas id="chart-monthly-roas"></canvas></div>
+        </article>
+        <article class="card span-12">
+          <div class="card-head">
+            <h2>신규 · 이탈 고객</h2>
+            <p>월별 추이</p>
+          </div>
+          <div class="chart-box sm"><canvas id="chart-monthly-customers"></canvas></div>
+        </article>
+        <article class="card span-12">
+          <div class="card-head">
+            <h2>월별 실적 테이블</h2>
+            <p>원본 데이터</p>
+          </div>
+          <div class="table-wrap">
+            <table id="monthly-table">
+              <thead>
+                <tr>
+                  <th>연월</th><th class="num">목표매출</th><th class="num">실제매출</th>
+                  <th class="num">달성률</th><th class="num">신규고객</th>
+                  <th class="num">이탈고객</th><th class="num">광고비</th><th class="num">ROAS</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <p class="footer-note">데이터 소스: sample-data.xlsx · 매출현황 / 제품목록 / 고객현황 / 월별실적</p>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="data.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>
